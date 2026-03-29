@@ -29,14 +29,14 @@ public class EmployeeController {
 
     @PostMapping
     public ResponseEntity<EmployeeResponseDto> create(@Valid @RequestBody CreateEmployeeDto dto) {
-        final var employee = manageEmployee.create(dto.firstName(), dto.lastName(), dto.email());
+        final var employee = manageEmployee.create(dto.firstName(), dto.lastName(), dto.email(), dto.phoneNumber());
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toResponseDto(employee));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<EmployeeResponseDto> update(@PathVariable Long id,
                                                       @Valid @RequestBody UpdateEmployeeDto dto) {
-        final var employee = manageEmployee.update(id, dto.firstName(), dto.lastName(), dto.email());
+        final var employee = manageEmployee.update(id, dto.firstName(), dto.lastName(), dto.email(), dto.phoneNumber());
         return ResponseEntity.ok(mapper.toResponseDto(employee));
     }
 

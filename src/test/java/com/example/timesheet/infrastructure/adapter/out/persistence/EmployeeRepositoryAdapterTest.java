@@ -82,6 +82,30 @@ class EmployeeRepositoryAdapterTest {
     }
 
     @Test
+    @DisplayName("should_saveAndRetrieveEmployee_when_phoneNumberProvided")
+    void should_saveAndRetrieveEmployee_when_phoneNumberProvided() {
+        final var employee = new Employee("John", "Doe", "john@example.com", "+32470123456");
+
+        final var saved = adapter.save(employee);
+        final var found = adapter.findById(saved.getId());
+
+        assertThat(found).isPresent();
+        assertThat(found.get().getPhoneNumber()).isEqualTo("+32470123456");
+    }
+
+    @Test
+    @DisplayName("should_saveAndRetrieveEmployee_when_phoneNumberNull")
+    void should_saveAndRetrieveEmployee_when_phoneNumberNull() {
+        final var employee = new Employee("John", "Doe", "john2@example.com", null);
+
+        final var saved = adapter.save(employee);
+        final var found = adapter.findById(saved.getId());
+
+        assertThat(found).isPresent();
+        assertThat(found.get().getPhoneNumber()).isNull();
+    }
+
+    @Test
     @DisplayName("should_findAllEmployees")
     void should_findAllEmployees() {
         adapter.save(new Employee("John", "Doe", "john@example.com"));

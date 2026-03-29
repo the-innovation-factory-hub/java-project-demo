@@ -38,6 +38,7 @@ class ManageEmployeeServiceTest {
     private static final String FIRST_NAME = "John";
     private static final String LAST_NAME = "Doe";
     private static final String EMAIL = "john.doe@example.com";
+    private static final String PHONE = "+32470123456";
 
     @Nested
     @DisplayName("Create")
@@ -52,7 +53,7 @@ class ManageEmployeeServiceTest {
                 return emp;
             });
 
-            final var result = service.create(FIRST_NAME, LAST_NAME, EMAIL);
+            final var result = service.create(FIRST_NAME, LAST_NAME, EMAIL, null);
 
             assertThat(result.getId()).isEqualTo(1L);
             assertThat(result.getFirstName()).isEqualTo(FIRST_NAME);
@@ -61,10 +62,38 @@ class ManageEmployeeServiceTest {
         }
 
         @Test
+        void should_createEmployee_when_validInputWithPhoneNumber() {
+            when(employeeRepository.existsByEmail(EMAIL)).thenReturn(false);
+            when(employeeRepository.save(any(Employee.class))).thenAnswer(invocation -> {
+                final var emp = invocation.getArgument(0, Employee.class);
+                emp.setId(1L);
+                return emp;
+            });
+
+            final var result = service.create(FIRST_NAME, LAST_NAME, EMAIL, PHONE);
+
+            assertThat(result.getPhoneNumber()).isEqualTo(PHONE);
+        }
+
+        @Test
+        void should_createEmployee_when_validInputWithoutPhoneNumber() {
+            when(employeeRepository.existsByEmail(EMAIL)).thenReturn(false);
+            when(employeeRepository.save(any(Employee.class))).thenAnswer(invocation -> {
+                final var emp = invocation.getArgument(0, Employee.class);
+                emp.setId(1L);
+                return emp;
+            });
+
+            final var result = service.create(FIRST_NAME, LAST_NAME, EMAIL, null);
+
+            assertThat(result.getPhoneNumber()).isNull();
+        }
+
+        @Test
         void should_throwDuplicateEmployeeEmailException_when_emailAlreadyExists() {
             when(employeeRepository.existsByEmail(EMAIL)).thenReturn(true);
 
-            assertThatThrownBy(() -> service.create(FIRST_NAME, LAST_NAME, EMAIL))
+            assertThatThrownBy(() -> service.create(FIRST_NAME, LAST_NAME, EMAIL, null))
                     .isInstanceOf(DuplicateEmployeeEmailException.class);
 
             verify(employeeRepository, never()).save(any());
@@ -82,17 +111,29 @@ class ManageEmployeeServiceTest {
             when(employeeRepository.existsByEmailAndIdNot("jane.doe@example.com", 1L)).thenReturn(false);
             when(employeeRepository.save(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
 
-            final var result = service.update(1L, "Jane", "Doe", "jane.doe@example.com");
+            final var result = service.update(1L, "Jane", "Doe", "jane.doe@example.com", null);
 
             assertThat(result.getFirstName()).isEqualTo("Jane");
             assertThat(result.getEmail()).isEqualTo("jane.doe@example.com");
         }
 
         @Test
+        void should_updateEmployee_when_validInputWithPhoneNumber() {
+            final var existing = new Employee(1L, FIRST_NAME, LAST_NAME, EMAIL);
+            when(employeeRepository.findById(1L)).thenReturn(Optional.of(existing));
+            when(employeeRepository.existsByEmailAndIdNot(EMAIL, 1L)).thenReturn(false);
+            when(employeeRepository.save(any(Employee.class))).thenAnswer(i -> i.getArgument(0));
+
+            final var result = service.update(1L, FIRST_NAME, LAST_NAME, EMAIL, PHONE);
+
+            assertThat(result.getPhoneNumber()).isEqualTo(PHONE);
+        }
+
+        @Test
         void should_throwEmployeeNotFoundException_when_updateNonExistentEmployee() {
             when(employeeRepository.findById(99L)).thenReturn(Optional.empty());
 
-            assertThatThrownBy(() -> service.update(99L, FIRST_NAME, LAST_NAME, EMAIL))
+            assertThatThrownBy(() -> service.update(99L, FIRST_NAME, LAST_NAME, EMAIL, null))
                     .isInstanceOf(EmployeeNotFoundException.class);
         }
 
@@ -102,7 +143,7 @@ class ManageEmployeeServiceTest {
             when(employeeRepository.findById(1L)).thenReturn(Optional.of(existing));
             when(employeeRepository.existsByEmailAndIdNot("other@example.com", 1L)).thenReturn(true);
 
-            assertThatThrownBy(() -> service.update(1L, FIRST_NAME, LAST_NAME, "other@example.com"))
+            assertThatThrownBy(() -> service.update(1L, FIRST_NAME, LAST_NAME, "other@example.com", null))
                     .isInstanceOf(DuplicateEmployeeEmailException.class);
         }
     }

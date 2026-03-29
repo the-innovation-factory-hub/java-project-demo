@@ -45,9 +45,9 @@ class EmployeeControllerTest {
     @DisplayName("should_createEmployee_when_validInput -> 201")
     void should_createEmployee_when_validInput() throws Exception {
         final var employee = new Employee(1L, "John", "Doe", "john@example.com");
-        when(manageEmployee.create(any(), any(), any())).thenReturn(employee);
+        when(manageEmployee.create(any(), any(), any(), any())).thenReturn(employee);
 
-        final var dto = new CreateEmployeeDto("John", "Doe", "john@example.com");
+        final var dto = new CreateEmployeeDto("John", "Doe", "john@example.com", null);
 
         mockMvc.perform(post(BASE_URL)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -59,13 +59,54 @@ class EmployeeControllerTest {
     }
 
     @Test
-    @DisplayName("should_returnBadRequest_when_invalidInput -> 400")
-    void should_returnBadRequest_when_invalidInput() throws Exception {
-        final var invalidDto = new CreateEmployeeDto("", "", "not-an-email");
+    @DisplayName("should_createEmployee_when_validInputWithPhoneNumber -> 201")
+    void should_createEmployee_when_validInputWithPhoneNumber() throws Exception {
+        final var employee = new Employee(1L, "John", "Doe", "john@example.com", "+32470123456");
+        when(manageEmployee.create(any(), any(), any(), any())).thenReturn(employee);
+
+        final var dto = new CreateEmployeeDto("John", "Doe", "john@example.com", "+32470123456");
 
         mockMvc.perform(post(BASE_URL)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(invalidDto)))
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.phoneNumber").value("+32470123456"));
+    }
+
+    @Test
+    @DisplayName("should_createEmployee_when_phoneNumberOmitted -> 201")
+    void should_createEmployee_when_phoneNumberOmitted() throws Exception {
+        final var employee = new Employee(1L, "John", "Doe", "john@example.com");
+        when(manageEmployee.create(any(), any(), any(), any())).thenReturn(employee);
+
+        final var json = "{\"firstName\":\"John\",\"lastName\":\"Doe\",\"email\":\"john@example.com\"}";
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.phoneNumber").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("should_returnBadRequest_when_phoneNumberInvalidFormat -> 400")
+    void should_returnBadRequest_when_phoneNumberInvalidFormat() throws Exception {
+        final var dto = new CreateEmployeeDto("John", "Doe", "john@example.com", "not-a-phone");
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("should_returnBadRequest_when_invalidInput -> 400")
+    void should_returnBadRequest_when_invalidInput() throws Exception {
+        final var dto = new CreateEmployeeDto("", "", "not-an-email", null);
+
+        mockMvc.perform(post(BASE_URL)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -73,15 +114,26 @@ class EmployeeControllerTest {
     @DisplayName("should_updateEmployee_when_validInput -> 200")
     void should_updateEmployee_when_validInput() throws Exception {
         final var employee = new Employee(1L, "Jane", "Smith", "jane@example.com");
-        when(manageEmployee.update(eq(1L), any(), any(), any())).thenReturn(employee);
+        when(manageEmployee.update(eq(1L), any(), any(), any(), any())).thenReturn(employee);
 
-        final var dto = new UpdateEmployeeDto("Jane", "Smith", "jane@example.com");
+        final var dto = new UpdateEmployeeDto("Jane", "Smith", "jane@example.com", null);
 
         mockMvc.perform(put(BASE_URL + "/1")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.firstName").value("Jane"));
+    }
+
+    @Test
+    @DisplayName("should_returnPhoneNumber_when_getEmployee -> 200")
+    void should_returnPhoneNumber_when_getEmployee() throws Exception {
+        final var employee = new Employee(1L, "John", "Doe", "john@example.com", "+32470123456");
+        when(manageEmployee.findById(1L)).thenReturn(employee);
+
+        mockMvc.perform(get(BASE_URL + "/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.phoneNumber").value("+32470123456"));
     }
 
     @Test

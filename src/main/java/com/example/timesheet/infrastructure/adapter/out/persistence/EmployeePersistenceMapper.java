@@ -18,7 +18,8 @@ public abstract class EmployeePersistenceMapper {
                 entity.getId(),
                 entity.getFirstName(),
                 entity.getLastName(),
-                entity.getEmail()
+                entity.getEmail(),
+                entity.getPhoneNumber()
         );
     }
 

@@ -29,10 +29,10 @@ public class ManageEmployeeService implements ManageEmployee {
     }
 
     @Override
-    public Employee create(String firstName, String lastName, String email) {
+    public Employee create(String firstName, String lastName, String email, String phoneNumber) {
         log.debug("Creating employee with email {}", email);
 
-        final var employee = new Employee(firstName, lastName, email);
+        final var employee = new Employee(firstName, lastName, email, phoneNumber);
         checkEmailUniqueness(employee.getEmail(), null);
 
         final var saved = employeeRepository.save(employee);
@@ -41,11 +41,11 @@ public class ManageEmployeeService implements ManageEmployee {
     }
 
     @Override
-    public Employee update(Long id, String firstName, String lastName, String email) {
+    public Employee update(Long id, String firstName, String lastName, String email, String phoneNumber) {
         log.debug("Updating employee {}", id);
 
         final var employee = findEmployeeOrThrow(id);
-        employee.update(firstName, lastName, email);
+        employee.update(firstName, lastName, email, phoneNumber);
         checkEmailUniqueness(employee.getEmail(), id);
 
         return employeeRepository.save(employee);

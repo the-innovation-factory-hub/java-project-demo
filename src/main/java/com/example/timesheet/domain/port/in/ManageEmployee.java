@@ -9,9 +9,9 @@ import java.util.List;
  */
 public interface ManageEmployee {
 
-    Employee create(String firstName, String lastName, String email);
+    Employee create(String firstName, String lastName, String email, String phoneNumber);
 
-    Employee update(Long id, String firstName, String lastName, String email);
+    Employee update(Long id, String firstName, String lastName, String email, String phoneNumber);
 
     void delete(Long id);
 
