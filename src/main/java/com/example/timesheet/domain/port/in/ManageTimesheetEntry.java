@@ -12,7 +12,7 @@ import java.util.List;
  */
 public interface ManageTimesheetEntry {
 
-    TimesheetEntry create(String employeeId, String projectId, LocalDate date,
+    TimesheetEntry create(Long employeeId, String projectId, LocalDate date,
                           BigDecimal hours, String description);
 
     TimesheetEntry update(Long id, BigDecimal hours, String description);
@@ -23,7 +23,9 @@ public interface ManageTimesheetEntry {
 
     TimesheetEntry findById(Long id);
 
-    List<TimesheetEntry> findByEmployeeId(String employeeId);
+    List<TimesheetEntry> findByEmployeeId(Long employeeId);
 
-    List<TimesheetEntry> findByEmployeeIdAndDateBetween(String employeeId, LocalDate from, LocalDate to);
+    List<TimesheetEntry> findByEmployeeIdAndDateBetween(Long employeeId, LocalDate from, LocalDate to);
+
+    boolean existsByEmployeeId(Long employeeId);
 }

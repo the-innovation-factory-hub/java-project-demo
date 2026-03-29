@@ -12,7 +12,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class TimesheetEntryTest {
 
-    private static final String EMPLOYEE_ID = "EMP-001";
+    private static final Long EMPLOYEE_ID = 1L;
     private static final String PROJECT_ID = "PRJ-001";
     private static final LocalDate DATE = LocalDate.of(2026, 3, 15);
     private static final BigDecimal HOURS = new BigDecimal("8.00");
@@ -50,8 +50,8 @@ class TimesheetEntryTest {
         }
 
         @Test
-        void should_throwException_when_employeeIdBlank() {
-            assertThatThrownBy(() -> new TimesheetEntry("", PROJECT_ID, DATE, HOURS, DESCRIPTION))
+        void should_throwException_when_employeeIdNull() {
+            assertThatThrownBy(() -> new TimesheetEntry((Long) null, PROJECT_ID, DATE, HOURS, DESCRIPTION))
                     .isInstanceOf(InvalidTimesheetEntryException.class)
                     .hasMessageContaining("Employee ID");
         }

@@ -1,10 +1,13 @@
 package com.example.timesheet.application.service;
 
 import com.example.timesheet.domain.model.DailyHoursExceededException;
+import com.example.timesheet.domain.model.Employee;
+import com.example.timesheet.domain.model.EmployeeNotFoundException;
 import com.example.timesheet.domain.model.TimesheetEntry;
 import com.example.timesheet.domain.model.TimesheetEntryAlreadySubmittedException;
 import com.example.timesheet.domain.model.TimesheetEntryNotFoundException;
 import com.example.timesheet.domain.model.TimesheetEntryStatus;
+import com.example.timesheet.domain.port.out.EmployeeRepository;
 import com.example.timesheet.domain.port.out.TimesheetEntryRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -21,7 +24,6 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -29,7 +31,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class ManageTimesheetEntryServiceTest {
 
-    private static final String EMPLOYEE_ID = "EMP-001";
+    private static final Long EMPLOYEE_ID = 1L;
     private static final String PROJECT_ID = "PRJ-001";
     private static final LocalDate DATE = LocalDate.of(2026, 3, 15);
     private static final BigDecimal HOURS = new BigDecimal("8.00");
@@ -37,6 +39,9 @@ class ManageTimesheetEntryServiceTest {
 
     @Mock
     private TimesheetEntryRepository repository;
+
+    @Mock
+    private EmployeeRepository employeeRepository;
 
     @InjectMocks
     private ManageTimesheetEntryService service;
@@ -47,6 +52,8 @@ class ManageTimesheetEntryServiceTest {
 
         @Test
         void should_createEntry_when_validInputAndDailyLimitNotExceeded() {
+            when(employeeRepository.findById(EMPLOYEE_ID))
+                    .thenReturn(Optional.of(new Employee(EMPLOYEE_ID, "John", "Doe", "john@example.com")));
             when(repository.sumHoursByEmployeeIdAndDate(EMPLOYEE_ID, DATE)).thenReturn(BigDecimal.ZERO);
             when(repository.save(any(TimesheetEntry.class))).thenAnswer(invocation -> {
                 final var entry = invocation.getArgument(0, TimesheetEntry.class);
@@ -64,10 +71,22 @@ class ManageTimesheetEntryServiceTest {
 
         @Test
         void should_throwDailyHoursExceeded_when_totalExceeds24() {
+            when(employeeRepository.findById(EMPLOYEE_ID))
+                    .thenReturn(Optional.of(new Employee(EMPLOYEE_ID, "John", "Doe", "john@example.com")));
             when(repository.sumHoursByEmployeeIdAndDate(EMPLOYEE_ID, DATE)).thenReturn(new BigDecimal("20"));
 
             assertThatThrownBy(() -> service.create(EMPLOYEE_ID, PROJECT_ID, DATE, HOURS, DESCRIPTION))
                     .isInstanceOf(DailyHoursExceededException.class);
+
+            verify(repository, never()).save(any());
+        }
+
+        @Test
+        void should_throwEmployeeNotFoundException_when_creatingEntryForNonExistentEmployee() {
+            when(employeeRepository.findById(99L)).thenReturn(Optional.empty());
+
+            assertThatThrownBy(() -> service.create(99L, PROJECT_ID, DATE, HOURS, DESCRIPTION))
+                    .isInstanceOf(EmployeeNotFoundException.class);
 
             verify(repository, never()).save(any());
         }

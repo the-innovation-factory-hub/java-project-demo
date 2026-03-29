@@ -1,7 +1,6 @@
 package com.example.timesheet.infrastructure.adapter.out.persistence;
 
 import com.example.timesheet.domain.model.TimesheetEntry;
-import com.example.timesheet.domain.model.TimesheetEntryStatus;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,7 +25,8 @@ class TimesheetEntryRepositoryAdapterTest {
     @Autowired
     private SpringDataTimesheetEntryRepository springDataRepository;
 
-    private static final String EMPLOYEE_ID = "EMP-001";
+    private static final Long EMPLOYEE_ID = 1L;
+    private static final Long EMPLOYEE_ID_2 = 2L;
     private static final String PROJECT_ID = "PRJ-001";
     private static final LocalDate DATE = LocalDate.of(2026, 3, 15);
 
@@ -55,7 +55,7 @@ class TimesheetEntryRepositoryAdapterTest {
     void should_findByEmployeeId() {
         adapter.save(new TimesheetEntry(EMPLOYEE_ID, PROJECT_ID, DATE, new BigDecimal("4.00"), "Task A"));
         adapter.save(new TimesheetEntry(EMPLOYEE_ID, PROJECT_ID, DATE, new BigDecimal("2.00"), "Task B"));
-        adapter.save(new TimesheetEntry("EMP-002", PROJECT_ID, DATE, new BigDecimal("3.00"), "Task C"));
+        adapter.save(new TimesheetEntry(EMPLOYEE_ID_2, PROJECT_ID, DATE, new BigDecimal("3.00"), "Task C"));
 
         final var results = adapter.findByEmployeeId(EMPLOYEE_ID);
 
@@ -93,5 +93,14 @@ class TimesheetEntryRepositoryAdapterTest {
         adapter.deleteById(saved.getId());
 
         assertThat(adapter.findById(saved.getId())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("should_existsByEmployeeId")
+    void should_existsByEmployeeId() {
+        adapter.save(new TimesheetEntry(EMPLOYEE_ID, PROJECT_ID, DATE, new BigDecimal("4.00"), "Task A"));
+
+        assertThat(adapter.existsByEmployeeId(EMPLOYEE_ID)).isTrue();
+        assertThat(adapter.existsByEmployeeId(999L)).isFalse();
     }
 }

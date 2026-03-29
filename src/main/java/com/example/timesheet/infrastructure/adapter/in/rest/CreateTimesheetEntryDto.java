@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public record CreateTimesheetEntryDto(
-        @NotBlank String employeeId,
+        @NotNull Long employeeId,
         @NotBlank String projectId,
         @NotNull LocalDate date,
         @NotNull @DecimalMin("0.25") @DecimalMax("24") BigDecimal hours,

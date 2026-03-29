@@ -10,9 +10,9 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.http.MediaType;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
@@ -20,14 +20,12 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -45,12 +43,12 @@ class TimesheetEntryControllerTest {
     private ManageTimesheetEntry manageTimesheetEntry;
 
     private static final String BASE_URL = "/api/timesheet-entries";
-    private static final String EMPLOYEE_ID = "EMP-001";
+    private static final Long EMPLOYEE_ID = 1L;
     private static final String PROJECT_ID = "PRJ-001";
     private static final LocalDate DATE = LocalDate.of(2026, 3, 15);
 
     @Test
-    @DisplayName("should_createEntry_when_validRequest → 201")
+    @DisplayName("should_createEntry_when_validRequest -> 201")
     void should_createEntry_when_validRequest() throws Exception {
         final var entry = new TimesheetEntry(1L, EMPLOYEE_ID, PROJECT_ID, DATE,
                 new BigDecimal("8.00"), "Work done", TimesheetEntryStatus.DRAFT);
@@ -63,14 +61,14 @@ class TimesheetEntryControllerTest {
                         .content(objectMapper.writeValueAsString(dto)))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1))
-                .andExpect(jsonPath("$.employeeId").value(EMPLOYEE_ID))
+                .andExpect(jsonPath("$.employeeId").value(1))
                 .andExpect(jsonPath("$.status").value("DRAFT"));
     }
 
     @Test
     @DisplayName("should_return400_when_invalidRequest")
     void should_return400_when_invalidRequest() throws Exception {
-        final var invalidDto = new CreateTimesheetEntryDto("", "", null, null, "");
+        final var invalidDto = new CreateTimesheetEntryDto(null, "", null, null, "");
 
         mockMvc.perform(post(BASE_URL)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -79,7 +77,7 @@ class TimesheetEntryControllerTest {
     }
 
     @Test
-    @DisplayName("should_findById_when_entryExists → 200")
+    @DisplayName("should_findById_when_entryExists -> 200")
     void should_findById_when_entryExists() throws Exception {
         final var entry = new TimesheetEntry(1L, EMPLOYEE_ID, PROJECT_ID, DATE,
                 new BigDecimal("8.00"), "Work done", TimesheetEntryStatus.DRAFT);
@@ -101,7 +99,7 @@ class TimesheetEntryControllerTest {
     }
 
     @Test
-    @DisplayName("should_submitEntry → 200")
+    @DisplayName("should_submitEntry -> 200")
     void should_submitEntry() throws Exception {
         doNothing().when(manageTimesheetEntry).submit(1L);
 
@@ -119,7 +117,7 @@ class TimesheetEntryControllerTest {
     }
 
     @Test
-    @DisplayName("should_deleteEntry → 204")
+    @DisplayName("should_deleteEntry -> 204")
     void should_deleteEntry() throws Exception {
         doNothing().when(manageTimesheetEntry).delete(1L);
 
@@ -128,15 +126,15 @@ class TimesheetEntryControllerTest {
     }
 
     @Test
-    @DisplayName("should_findByEmployeeId → 200")
+    @DisplayName("should_findByEmployeeId -> 200")
     void should_findByEmployeeId() throws Exception {
         final var entry = new TimesheetEntry(1L, EMPLOYEE_ID, PROJECT_ID, DATE,
                 new BigDecimal("4.00"), "Task A", TimesheetEntryStatus.DRAFT);
         when(manageTimesheetEntry.findByEmployeeId(EMPLOYEE_ID)).thenReturn(List.of(entry));
 
-        mockMvc.perform(get(BASE_URL).param("employeeId", EMPLOYEE_ID))
+        mockMvc.perform(get(BASE_URL).param("employeeId", EMPLOYEE_ID.toString()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].employeeId").value(EMPLOYEE_ID));
+                .andExpect(jsonPath("$[0].employeeId").value(1));
     }
 }

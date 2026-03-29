@@ -1,6 +1,9 @@
 package com.example.timesheet.infrastructure.adapter.in.rest;
 
 import com.example.timesheet.domain.model.DailyHoursExceededException;
+import com.example.timesheet.domain.model.DuplicateEmployeeEmailException;
+import com.example.timesheet.domain.model.EmployeeNotFoundException;
+import com.example.timesheet.domain.model.InvalidEmployeeException;
 import com.example.timesheet.domain.model.InvalidTimesheetEntryException;
 import com.example.timesheet.domain.model.TimesheetEntryAlreadySubmittedException;
 import com.example.timesheet.domain.model.TimesheetEntryNotFoundException;
@@ -24,6 +27,30 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponseDto> handleNotFound(TimesheetEntryNotFoundException ex) {
         log.warn("Not found: {}", ex.getMessage());
         return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(EmployeeNotFoundException.class)
+    public ResponseEntity<ErrorResponseDto> handleEmployeeNotFound(EmployeeNotFoundException ex) {
+        log.warn("Employee not found: {}", ex.getMessage());
+        return buildResponse(HttpStatus.NOT_FOUND, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidEmployeeException.class)
+    public ResponseEntity<ErrorResponseDto> handleInvalidEmployee(InvalidEmployeeException ex) {
+        log.warn("Invalid employee: {}", ex.getMessage());
+        return buildResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateEmployeeEmailException.class)
+    public ResponseEntity<ErrorResponseDto> handleDuplicateEmail(DuplicateEmployeeEmailException ex) {
+        log.warn("Duplicate email: {}", ex.getMessage());
+        return buildResponse(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ErrorResponseDto> handleIllegalState(IllegalStateException ex) {
+        log.warn("Illegal state: {}", ex.getMessage());
+        return buildResponse(HttpStatus.CONFLICT, ex.getMessage());
     }
 
     @ExceptionHandler(InvalidTimesheetEntryException.class)

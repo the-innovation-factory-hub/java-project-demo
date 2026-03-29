@@ -34,12 +34,12 @@ public class TimesheetEntryRepositoryAdapter implements TimesheetEntryRepository
     }
 
     @Override
-    public List<TimesheetEntry> findByEmployeeId(String employeeId) {
+    public List<TimesheetEntry> findByEmployeeId(Long employeeId) {
         return mapper.toDomainList(springDataRepository.findByEmployeeId(employeeId));
     }
 
     @Override
-    public List<TimesheetEntry> findByEmployeeIdAndDateBetween(String employeeId, LocalDate from, LocalDate to) {
+    public List<TimesheetEntry> findByEmployeeIdAndDateBetween(Long employeeId, LocalDate from, LocalDate to) {
         return mapper.toDomainList(springDataRepository.findByEmployeeIdAndDateBetween(employeeId, from, to));
     }
 
@@ -49,7 +49,12 @@ public class TimesheetEntryRepositoryAdapter implements TimesheetEntryRepository
     }
 
     @Override
-    public BigDecimal sumHoursByEmployeeIdAndDate(String employeeId, LocalDate date) {
+    public BigDecimal sumHoursByEmployeeIdAndDate(Long employeeId, LocalDate date) {
         return springDataRepository.sumHoursByEmployeeIdAndDate(employeeId, date);
+    }
+
+    @Override
+    public boolean existsByEmployeeId(Long employeeId) {
+        return springDataRepository.existsByEmployeeId(employeeId);
     }
 }

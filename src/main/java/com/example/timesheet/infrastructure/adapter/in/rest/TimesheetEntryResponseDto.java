@@ -5,7 +5,7 @@ import java.time.LocalDate;
 
 public record TimesheetEntryResponseDto(
         Long id,
-        String employeeId,
+        Long employeeId,
         String projectId,
         LocalDate date,
         BigDecimal hours,

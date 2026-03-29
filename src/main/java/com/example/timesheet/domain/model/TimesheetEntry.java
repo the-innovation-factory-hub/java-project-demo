@@ -14,14 +14,14 @@ public class TimesheetEntry {
     private static final BigDecimal MAX_HOURS = new BigDecimal("24");
 
     private Long id;
-    private final String employeeId;
+    private final Long employeeId;
     private final String projectId;
     private final LocalDate date;
     private BigDecimal hours;
     private String description;
     private TimesheetEntryStatus status;
 
-    public TimesheetEntry(Long id, String employeeId, String projectId, LocalDate date,
+    public TimesheetEntry(Long id, Long employeeId, String projectId, LocalDate date,
                           BigDecimal hours, String description, TimesheetEntryStatus status) {
         validateEmployeeId(employeeId);
         validateProjectId(projectId);
@@ -39,7 +39,7 @@ public class TimesheetEntry {
         this.status = status;
     }
 
-    public TimesheetEntry(String employeeId, String projectId, LocalDate date,
+    public TimesheetEntry(Long employeeId, String projectId, LocalDate date,
                           BigDecimal hours, String description) {
         this(null, employeeId, projectId, date, hours, description, TimesheetEntryStatus.DRAFT);
     }
@@ -65,9 +65,12 @@ public class TimesheetEntry {
 
     // --- Validation methods ---
 
-    private static void validateEmployeeId(String employeeId) {
-        if (employeeId == null || employeeId.isBlank()) {
-            throw new InvalidTimesheetEntryException("Employee ID must not be blank");
+    private static void validateEmployeeId(Long employeeId) {
+        if (employeeId == null) {
+            throw new InvalidTimesheetEntryException("Employee ID must not be null");
+        }
+        if (employeeId <= 0) {
+            throw new InvalidTimesheetEntryException("Employee ID must be positive");
         }
     }
 
@@ -107,7 +110,7 @@ public class TimesheetEntry {
     // --- Getters ---
 
     public Long getId() { return id; }
-    public String getEmployeeId() { return employeeId; }
+    public Long getEmployeeId() { return employeeId; }
     public String getProjectId() { return projectId; }
     public LocalDate getDate() { return date; }
     public BigDecimal getHours() { return hours; }

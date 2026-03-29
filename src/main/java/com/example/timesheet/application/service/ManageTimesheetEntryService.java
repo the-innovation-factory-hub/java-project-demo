@@ -1,11 +1,13 @@
 package com.example.timesheet.application.service;
 
 import com.example.timesheet.domain.model.DailyHoursExceededException;
+import com.example.timesheet.domain.model.EmployeeNotFoundException;
 import com.example.timesheet.domain.model.TimesheetEntry;
 import com.example.timesheet.domain.model.TimesheetEntryAlreadySubmittedException;
 import com.example.timesheet.domain.model.TimesheetEntryNotFoundException;
 import com.example.timesheet.domain.model.TimesheetEntryStatus;
 import com.example.timesheet.domain.port.in.ManageTimesheetEntry;
+import com.example.timesheet.domain.port.out.EmployeeRepository;
 import com.example.timesheet.domain.port.out.TimesheetEntryRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,16 +26,20 @@ public class ManageTimesheetEntryService implements ManageTimesheetEntry {
     private static final BigDecimal MAX_DAILY_HOURS = new BigDecimal("24");
 
     private final TimesheetEntryRepository repository;
+    private final EmployeeRepository employeeRepository;
 
-    public ManageTimesheetEntryService(TimesheetEntryRepository repository) {
+    public ManageTimesheetEntryService(TimesheetEntryRepository repository,
+                                       EmployeeRepository employeeRepository) {
         this.repository = repository;
+        this.employeeRepository = employeeRepository;
     }
 
     @Override
-    public TimesheetEntry create(String employeeId, String projectId, LocalDate date,
+    public TimesheetEntry create(Long employeeId, String projectId, LocalDate date,
                                  BigDecimal hours, String description) {
         log.debug("Creating timesheet entry for employee {} on {}", employeeId, date);
 
+        verifyEmployeeExists(employeeId);
         final var entry = new TimesheetEntry(employeeId, projectId, date, hours, description);
         checkDailyHoursLimit(employeeId, date, hours);
 
@@ -84,16 +90,22 @@ public class ManageTimesheetEntryService implements ManageTimesheetEntry {
 
     @Override
     @Transactional(readOnly = true)
-    public List<TimesheetEntry> findByEmployeeId(String employeeId) {
+    public List<TimesheetEntry> findByEmployeeId(Long employeeId) {
         log.debug("Finding timesheet entries for employee {}", employeeId);
         return repository.findByEmployeeId(employeeId);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<TimesheetEntry> findByEmployeeIdAndDateBetween(String employeeId, LocalDate from, LocalDate to) {
+    public List<TimesheetEntry> findByEmployeeIdAndDateBetween(Long employeeId, LocalDate from, LocalDate to) {
         log.debug("Finding timesheet entries for employee {} between {} and {}", employeeId, from, to);
         return repository.findByEmployeeIdAndDateBetween(employeeId, from, to);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existsByEmployeeId(Long employeeId) {
+        return repository.existsByEmployeeId(employeeId);
     }
 
     private TimesheetEntry findEntryOrThrow(Long id) {
@@ -104,8 +116,16 @@ public class ManageTimesheetEntryService implements ManageTimesheetEntry {
                 });
     }
 
+    private void verifyEmployeeExists(Long employeeId) {
+        employeeRepository.findById(employeeId)
+                .orElseThrow(() -> {
+                    log.warn("Employee not found for timesheet creation: {}", employeeId);
+                    return new EmployeeNotFoundException(employeeId);
+                });
+    }
+
     /** Verifies that adding the given hours won't exceed the 24h daily limit. */
-    private void checkDailyHoursLimit(String employeeId, LocalDate date, BigDecimal newHours) {
+    private void checkDailyHoursLimit(Long employeeId, LocalDate date, BigDecimal newHours) {
         final var existingHours = repository.sumHoursByEmployeeIdAndDate(employeeId, date);
         final var totalHours = existingHours.add(newHours);
         if (totalHours.compareTo(MAX_DAILY_HOURS) > 0) {

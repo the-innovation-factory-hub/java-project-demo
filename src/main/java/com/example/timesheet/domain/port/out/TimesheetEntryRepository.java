@@ -16,11 +16,13 @@ public interface TimesheetEntryRepository {
 
     Optional<TimesheetEntry> findById(Long id);
 
-    List<TimesheetEntry> findByEmployeeId(String employeeId);
+    List<TimesheetEntry> findByEmployeeId(Long employeeId);
 
-    List<TimesheetEntry> findByEmployeeIdAndDateBetween(String employeeId, LocalDate from, LocalDate to);
+    List<TimesheetEntry> findByEmployeeIdAndDateBetween(Long employeeId, LocalDate from, LocalDate to);
 
     void deleteById(Long id);
 
-    BigDecimal sumHoursByEmployeeIdAndDate(String employeeId, LocalDate date);
+    BigDecimal sumHoursByEmployeeIdAndDate(Long employeeId, LocalDate date);
+
+    boolean existsByEmployeeId(Long employeeId);
 }

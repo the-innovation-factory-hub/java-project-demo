@@ -65,7 +65,7 @@ public class TimesheetEntryController {
 
     @GetMapping
     public ResponseEntity<List<TimesheetEntryResponseDto>> find(
-            @RequestParam String employeeId,
+            @RequestParam Long employeeId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
 
